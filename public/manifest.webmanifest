@@ -1,0 +1,11 @@
+{
+  "name": "LEVEL UP",
+  "short_name": "LEVEL UP",
+  "description": "Deine Tagesroutine als Spiel: Aufgaben abhaken, XP sammeln, leveln.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

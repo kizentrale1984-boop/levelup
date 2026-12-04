@@ -1,0 +1,693 @@
+<title>LEVEL UP Startseite 2.0</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: Telefon-Vorschau links (sticky), Analyse und Spezifikation rechts; mobil untereinander. */
+:root {
+  color-scheme: dark;
+  --bg: #050816;
+  --bg-2: #0a1130;
+  --panel: #0b1128;
+  --card: #10183a;
+  --card-hi: #141e48;
+  --line: rgba(130, 160, 255, 0.14);
+  --line-hi: rgba(130, 170, 255, 0.3);
+  --text: #f2f5ff;
+  --text-2: #c3cbe6;
+  --muted: #8c97bb;
+  --blue: #3d7bff;
+  --blue-hi: #6aa2ff;
+  --teal: #22d8c8;
+  --green: #3cf58f;
+  --violet: #8e63ff;
+  --gold: #f6c453;
+  --red: #ff6b86;
+  --font: 'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --num: 'Chakra Petch', 'Outfit', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 2px; border-radius: 8px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 28px 60px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: 410px minmax(0, 1fr); gap: 48px; align-items: start;
+}
+.stage { position: sticky; top: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.stage-note { font-size: 12.5px; color: var(--muted); text-align: center; }
+.docs { min-width: 0; display: flex; flex-direction: column; gap: 36px; }
+@media (max-width: 900px) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .stage { position: static; }
+}
+
+/* ============ Telefonrahmen ============ */
+.phone {
+  width: min(390px, 100%); height: 800px; border-radius: 44px; padding: 10px;
+  background: linear-gradient(160deg, #262c48, #0c1024); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255,255,255,0.06);
+}
+.screen {
+  position: relative; height: 100%; border-radius: 36px; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--bg);
+}
+@media (max-width: 440px) {
+  .phone { padding: 0; background: none; box-shadow: none; height: 760px; border-radius: 28px; }
+  .screen { border-radius: 28px; border: 1px solid var(--line); }
+}
+.statusbar { position: absolute; z-index: 6; top: 0; left: 0; right: 0; height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font: 600 12px var(--num); color: #fff; pointer-events: none; }
+
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+
+/* App-Leiste (sticky, über dem Hero transparent) */
+.appbar {
+  position: sticky; top: 0; z-index: 5; height: 86px; padding: 30px 16px 0;
+  display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(180deg, rgba(5, 8, 22, 0.75), rgba(5, 8, 22, 0));
+}
+.av { position: relative; width: 40px; height: 40px; flex: none; border-radius: 50%; padding: 2px;
+  background: conic-gradient(var(--teal) 0 216deg, rgba(255,255,255,0.12) 0); }
+.av-in { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(140deg, #1c2a6c, #2c1b60); border: 2px solid var(--bg); color: var(--blue-hi); }
+.who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.who strong { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+.who strong svg { color: var(--gold); }
+.who span { font: 500 11.5px var(--num); color: var(--muted); letter-spacing: 0.04em; }
+.who span b { color: var(--violet); font-weight: 600; }
+.streak { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 10px; font: 600 13px var(--num); color: var(--gold); background: rgba(246, 196, 83, 0.1); border: 1px solid rgba(246, 196, 83, 0.2); }
+.iconbtn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--text-2); }
+
+/* Hero */
+.hero { position: relative; height: 220px; margin-top: -86px; }
+.hero svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-text { position: absolute; left: 16px; right: 16px; bottom: 60px; }
+.hero-text h1 { font-size: 28px; line-height: 32px; font-weight: 700; letter-spacing: -0.01em; text-shadow: 0 2px 16px rgba(0,0,0,0.5); }
+.hero-text p { margin-top: 2px; font-size: 14px; color: #dfe5fb; text-shadow: 0 1px 8px rgba(0,0,0,0.5); }
+
+/* Fortschrittskarte */
+.wrap { padding: 0 16px 24px; }
+.pcard {
+  position: relative; z-index: 2; margin-top: -44px; border-radius: 20px; padding: 14px 14px 0;
+  background: linear-gradient(165deg, rgba(28, 42, 100, 0.78), rgba(12, 18, 46, 0.92));
+  border: 1px solid rgba(80, 140, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 12px 32px rgba(10, 40, 140, 0.3);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.prow { display: grid; grid-template-columns: 84px minmax(0, 1fr) 64px; gap: 14px; align-items: center; }
+.ring { position: relative; width: 84px; height: 84px; }
+.ring svg { width: 84px; height: 84px; display: block; transform: rotate(-90deg); }
+.ring .val { transition: stroke-dashoffset 0.8s cubic-bezier(.22,1,.36,1); filter: drop-shadow(0 0 4px rgba(60,245,143,0.6)); }
+.ring-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-c svg { width: 14px; height: 14px; transform: none; color: var(--gold); }
+.ring-c b { font: 700 21px/1 var(--num); margin-top: 2px; }
+.ring-c b i { font-style: normal; color: var(--muted); font-weight: 500; }
+.pmain h2 { font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.pmain p { font-size: 13px; color: var(--muted); margin: 2px 0 10px; white-space: nowrap; }
+.bar { height: 6px; border-radius: 6px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--teal), var(--green)); box-shadow: 0 0 10px rgba(60,245,143,0.5); transform-origin: left; transition: transform 0.8s cubic-bezier(.22,1,.36,1); }
+.xpt { height: 84px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: linear-gradient(180deg, rgba(246,196,83,0.12), rgba(246,196,83,0.03)); border: 1px solid rgba(246,196,83,0.22); }
+.xpt svg { color: var(--gold); filter: drop-shadow(0 0 6px rgba(246,196,83,0.6)); }
+.xpt b { font: 700 17px/1.1 var(--num); color: var(--gold); margin-top: 3px; }
+.xpt span { font-size: 10.5px; color: var(--muted); letter-spacing: 0.06em; }
+.pfoot { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 14px; border-top: 1px solid var(--line); }
+.pfoot div { padding: 10px 4px 12px; text-align: center; display: flex; flex-direction: column; gap: 1px; }
+.pfoot div + div { border-left: 1px solid var(--line); }
+.pfoot b { font: 600 14px var(--num); display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.pfoot span { font-size: 10.5px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.c-gold { color: var(--gold); } .c-violet { color: var(--violet); } .c-blue { color: var(--blue-hi); }
+
+/* Routinen */
+.sec { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 12px; }
+.sec h2 { font-size: 18px; line-height: 24px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.sec h2 svg { color: var(--gold); }
+.sec .date { font-size: 12.5px; color: var(--muted); }
+
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.tab { position: relative; height: 52px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--muted); transition: background .25s, color .25s; }
+.tab-top { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; }
+.tab-n { font: 600 11.5px var(--num); }
+.tab .mini { position: absolute; left: 12px; right: 12px; bottom: 5px; height: 2px; border-radius: 2px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.tab .mini i { display: block; height: 100%; background: var(--green); transform-origin: left; transition: transform .6s; }
+.tab.on { background: var(--card-hi); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-hi); }
+.tab.on .tab-top svg { color: var(--blue-hi); }
+.tab.full .tab-n { color: var(--green); }
+
+.list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.task {
+  position: relative; display: grid; grid-template-columns: 32px 36px minmax(0,1fr) auto; align-items: center; gap: 12px;
+  height: 64px; padding: 0 12px; border-radius: 16px; text-align: left; width: 100%;
+  background: var(--card); border: 1px solid var(--line);
+  transition: background .35s, border-color .35s, box-shadow .35s;
+}
+.task:active { transform: scale(0.985); }
+.chk { width: 32px; height: 32px; overflow: visible; }
+.chk circle.r { fill: none; stroke: rgba(170,190,255,0.35); stroke-width: 2; transition: stroke .3s; }
+.chk circle.f { fill: rgba(60,245,143,0.16); stroke: var(--green); stroke-width: 2.4; transform-origin: 16px 16px; transform: scale(.5); opacity: 0; transition: transform .4s cubic-bezier(.34,1.56,.64,1), opacity .2s; filter: drop-shadow(0 0 5px rgba(60,245,143,.8)); }
+.chk path { fill: none; stroke: #eafff3; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .3s ease .08s; }
+.ti { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--blue-hi); background: rgba(61,123,255,0.1); transition: color .3s, background .3s; }
+.tt { min-width: 0; }
+.tt b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt span { display: block; font-size: 12.5px; line-height: 17px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xp { font: 600 12.5px var(--num); color: var(--teal); padding: 4px 8px; border-radius: 8px; background: rgba(34,216,200,0.08); white-space: nowrap; }
+.task.done { background: linear-gradient(165deg, rgba(24,90,72,0.32), rgba(10,30,36,0.6)); border-color: rgba(60,245,143,0.45); box-shadow: 0 0 18px rgba(60,245,143,0.12); }
+.task.done .chk circle.f { transform: scale(1); opacity: 1; }
+.task.done .chk circle.r { stroke: transparent; }
+.task.done .chk path { stroke-dashoffset: 0; }
+.task.done .ti { color: var(--green); background: rgba(60,245,143,0.1); }
+.task.done .xp { color: var(--green); background: rgba(60,245,143,0.1); }
+.pop { position: absolute; right: 14px; top: -8px; font: 700 14px var(--num); color: var(--green); text-shadow: 0 0 10px rgba(60,245,143,.8); pointer-events: none; animation: pop 1s cubic-bezier(.22,1,.36,1) forwards; }
+@keyframes pop { 0% { transform: translateY(10px); opacity: 0 } 20% { opacity: 1 } 100% { transform: translateY(-22px); opacity: 0 } }
+.more { margin-top: 12px; width: 100%; height: 44px; border-radius: 12px; border: 1px dashed var(--line-hi); color: var(--muted); font-size: 13.5px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Navigation: angedockt, deckt nie Inhalt ab */
+.nav { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); height: 72px; padding: 0 8px 8px; background: #080d22; border-top: 1px solid var(--line); }
+.nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; }
+.nav button.on { color: var(--blue-hi); }
+.nav button.on::before { content: ''; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--blue-hi); box-shadow: 0 0 10px var(--blue-hi); }
+.nav button.on svg { filter: drop-shadow(0 0 6px rgba(106,162,255,.7)); }
+.homebar { position: absolute; bottom: 6px; left: 50%; width: 110px; height: 4px; margin-left: -55px; border-radius: 4px; background: rgba(255,255,255,0.35); pointer-events: none; }
+
+
+/* ============ Dokumentation ============ */
+.eyebrow { font: 600 12px var(--num); letter-spacing: 0.2em; text-transform: uppercase; color: var(--teal); }
+.docs h1 { font-size: 34px; line-height: 1.15; font-weight: 700; margin-top: 6px; }
+.lead { color: var(--text-2); max-width: 62ch; margin-top: 10px; }
+.docs h2 { font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+.compare { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: start; }
+.compare img { width: 100%; max-width: 100%; border-radius: 18px; border: 1px solid var(--line); display: block; }
+.compare figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: center; }
+@media (max-width: 560px) { .compare { grid-template-columns: minmax(0,1fr); } .compare figure { max-width: 220px; } }
+figure { margin: 0; }
+.issues { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.issues li { display: grid; grid-template-columns: 92px minmax(0,1fr); gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; }
+.issues .tag { font: 600 11px var(--num); letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); padding-top: 2px; }
+.issues b { font-weight: 600; }
+.issues p { color: var(--text-2); }
+.issues .fix { color: var(--green); margin-top: 3px; font-size: 13px; }
+@media (max-width: 480px) { .issues li { grid-template-columns: minmax(0,1fr); gap: 4px; } }
+
+.spec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 620px) { .spec { grid-template-columns: minmax(0,1fr); } }
+.box { padding: 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+.box h3 { font: 600 12px var(--num); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+.tscale { display: flex; flex-direction: column; gap: 10px; }
+.tscale div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.tscale div:last-child { border-bottom: 0; padding-bottom: 0; }
+.tscale code { font: 500 11.5px var(--num); color: var(--muted); white-space: nowrap; }
+.roles { display: flex; flex-direction: column; gap: 9px; font-size: 13.5px; }
+.roles div { display: flex; align-items: center; gap: 10px; }
+.sw { width: 22px; height: 22px; border-radius: 7px; flex: none; border: 1px solid rgba(255,255,255,0.12); }
+.roles span { color: var(--text-2); }
+.roles b { font-weight: 600; color: var(--text); }
+.metrics { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.metrics td { padding: 7px 0; border-bottom: 1px solid var(--line); }
+.metrics tr:last-child td { border-bottom: 0; }
+.metrics td:last-child { text-align: right; font-family: var(--num); color: var(--text-2); white-space: nowrap; }
+.decide { padding: 18px; border-radius: 16px; border: 1px solid rgba(61,123,255,0.4); background: linear-gradient(165deg, rgba(30,50,120,0.35), rgba(10,16,40,0.6)); }
+.decide ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--text-2); }
+.decide b { color: var(--text); }
+/* ===== Runde 2: Bild-Hero, Gold-Pokal, Funken-Häkchen, leuchtende Navigation, animierter Hintergrund ===== */
+:root { --zap: #2bff6e; --zap-2: #a6ffbf; --nav-blue: #2f8bff; --nav-blue-hi: #7cc0ff; }
+
+/* Hero mit Foto */
+.hero { height: 252px; overflow: hidden; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+.hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5,8,22,.92) 0%, rgba(5,8,22,.55) 30%, rgba(5,8,22,.1) 46%, rgba(5,8,22,0) 50%, rgba(5,8,22,.55) 74%, var(--bg) 100%),
+    linear-gradient(90deg, rgba(5,8,22,.55) 0%, rgba(5,8,22,0) 55%); }
+.hero-text { z-index: 1; bottom: 62px; }
+.hero-text h1 { font-size: 28px; text-shadow: 0 2px 18px rgba(0,0,0,.8), 0 0 2px rgba(0,0,0,.6); }
+.hero-text p { text-shadow: 0 1px 10px rgba(0,0,0,.9); }
+.appbar { background: none; }
+.who strong, .who span { text-shadow: 0 1px 8px rgba(0,0,0,.95); }
+.streak { background: rgba(20,14,0,.65); border-color: rgba(246,196,83,.45); }
+.iconbtn { color: #fff; filter: drop-shadow(0 1px 6px rgba(0,0,0,.9)); }
+
+/* Animierter Hintergrund: Neon-Gitterboden und aufsteigende XP-Funken */
+.screen { isolation: isolate; }
+.fx-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.fx-bg::before { content: ''; position: absolute; inset: 0;
+  background: radial-gradient(70% 40% at 50% 62%, rgba(47,139,255,.18), transparent 70%), radial-gradient(60% 30% at 80% 90%, rgba(142,99,255,.16), transparent 70%); }
+.grid-floor { position: absolute; left: -50%; right: -50%; bottom: -10%; height: 60%;
+  transform: perspective(260px) rotateX(62deg); transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%); mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 85%); }
+.grid-floor::before { content: ''; position: absolute; inset: -60px 0 0 0;
+  background-image: linear-gradient(rgba(70,150,255,.32) 1px, transparent 1px), linear-gradient(90deg, rgba(70,150,255,.32) 1px, transparent 1px);
+  background-size: 34px 34px; animation: gridMove 2.6s linear infinite; will-change: transform; }
+@keyframes gridMove { from { transform: translateY(0) } to { transform: translateY(34px) } }
+.mote { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: var(--nav-blue-hi); box-shadow: 0 0 8px 2px rgba(124,192,255,.7); opacity: 0; animation: rise linear infinite; will-change: transform, opacity; }
+.mote.g { background: var(--zap); box-shadow: 0 0 8px 2px rgba(43,255,110,.6); }
+.mote.v { background: #b79bff; box-shadow: 0 0 8px 2px rgba(142,99,255,.6); }
+@keyframes rise { 0% { transform: translateY(0) scale(.6); opacity: 0 } 15% { opacity: .9 } 80% { opacity: .5 } 100% { transform: translateY(-560px) scale(1); opacity: 0 } }
+.scroll { position: relative; z-index: 1; }
+.wrap { position: relative; }
+
+/* Gold-Pokal mit Glanz und Funken */
+.xpt { position: relative; overflow: visible; border-color: rgba(246,196,83,.42);
+  background: radial-gradient(80% 70% at 50% 30%, rgba(255,214,102,.22), rgba(246,196,83,.04) 70%);
+  box-shadow: 0 0 22px rgba(246,196,83,.18), inset 0 0 18px rgba(246,196,83,.08); }
+.trophy { position: relative; width: 38px; height: 38px; }
+.trophy svg { width: 38px; height: 38px; display: block; overflow: visible; filter: drop-shadow(0 0 6px rgba(255,200,80,.75)) drop-shadow(0 0 14px rgba(246,160,40,.45)); animation: trophyGlow 2.4s ease-in-out infinite; }
+@keyframes trophyGlow { 0%,100% { filter: drop-shadow(0 0 5px rgba(255,200,80,.6)) drop-shadow(0 0 10px rgba(246,160,40,.35)) } 50% { filter: drop-shadow(0 0 9px rgba(255,220,120,.95)) drop-shadow(0 0 20px rgba(246,160,40,.6)) } }
+.trophy .shine { animation: shine 3s ease-in-out infinite; }
+@keyframes shine { 0%,55% { transform: translateX(-30px) } 85%,100% { transform: translateX(34px) } }
+.spark { position: absolute; left: 50%; top: 45%; width: 8px; height: 8px; margin: -4px; background: #ffe28a; opacity: 0;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 3px #ffd34d); animation: sparkle 2.2s ease-out infinite; will-change: transform, opacity; }
+.spark.dot { width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; clip-path: none; background: #fff3c4; box-shadow: 0 0 6px #ffd34d; }
+@keyframes sparkle { 0% { transform: translate(0,0) scale(.2) rotate(0); opacity: 0 } 15% { opacity: 1 } 100% { transform: translate(var(--x), var(--y)) scale(1) rotate(90deg); opacity: 0 } }
+.xpt b { font-size: 18px; background: linear-gradient(180deg, #fff1b8, #f6c453 55%, #d99a2b); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 6px rgba(246,196,83,.55)); }
+
+/* Häkchen: knallgrün mit Funkenregen */
+.task { overflow: visible; }
+.chk circle.f { fill: rgba(43,255,110,.22); stroke: var(--zap); stroke-width: 2.6; filter: drop-shadow(0 0 4px var(--zap)) drop-shadow(0 0 10px rgba(43,255,110,.8)); }
+.chk path { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 3px rgba(43,255,110,1)); }
+.task.done { border-color: rgba(43,255,110,.65); background: linear-gradient(165deg, rgba(20,110,60,.38), rgba(8,32,30,.7)); box-shadow: 0 0 0 1px rgba(43,255,110,.15), 0 0 22px rgba(43,255,110,.22), inset 0 0 22px rgba(43,255,110,.08); }
+.task.done .ti, .task.done .xp { color: var(--zap); background: rgba(43,255,110,.12); }
+.task.done .xp { text-shadow: 0 0 8px rgba(43,255,110,.7); }
+.task.zap { z-index: 5; animation: cardZap .7s cubic-bezier(.22,1,.36,1); }
+@keyframes cardZap { 0% { box-shadow: 0 0 0 0 rgba(43,255,110,.9), 0 0 40px rgba(43,255,110,.8) } 100% { box-shadow: 0 0 0 1px rgba(43,255,110,.15), 0 0 22px rgba(43,255,110,.22) } }
+.task.zap .chk { animation: chkPop .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes chkPop { 0% { transform: scale(.7) } 60% { transform: scale(1.25) } 100% { transform: scale(1) } }
+.fx { position: absolute; left: 28px; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.fx .flash { position: absolute; width: 110px; height: 110px; left: -55px; top: -55px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(200,255,215,.95) 18%, rgba(43,255,110,.6) 40%, rgba(43,255,110,0) 70%); animation: fxFlash .6s ease-out forwards; mix-blend-mode: screen; }
+.fx .ring1, .fx .ring2 { position: absolute; width: 40px; height: 40px; left: -20px; top: -20px; border-radius: 50%; border: 2.5px solid var(--zap); box-shadow: 0 0 12px var(--zap); animation: fxRing .6s cubic-bezier(.22,1,.36,1) forwards; }
+.fx .ring2 { border-color: #fff; border-width: 1.5px; animation-delay: .08s; opacity: 0; }
+.fx .ray { position: absolute; left: -1.5px; top: 0; width: 3px; height: 34px; border-radius: 3px; transform-origin: 50% 0;
+  background: linear-gradient(to bottom, rgba(255,255,255,.95), rgba(43,255,110,0)); animation: fxRay .5s ease-out forwards; }
+.fx .p { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--zap); box-shadow: 0 0 8px var(--zap), 0 0 2px #fff; animation: fxP 1.05s cubic-bezier(.15,.8,.3,1) forwards; }
+.fx .p.s { width: 16px; height: 16px; margin: -8px; border-radius: 0; background: #fff6c8; box-shadow: none; filter: drop-shadow(0 0 4px #ffd34d);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.fx .p.w { background: #fff; box-shadow: 0 0 8px #fff; width: 4px; height: 4px; margin: -2px; }
+@keyframes fxFlash { 0% { transform: scale(.2); opacity: 1 } 100% { transform: scale(1.6); opacity: 0 } }
+@keyframes fxRing { 0% { transform: scale(.5); opacity: 1 } 100% { transform: scale(2.6); opacity: 0 } }
+@keyframes fxRay { 0% { transform: rotate(var(--r)) translateY(14px) scaleY(.2); opacity: 1 } 100% { transform: rotate(var(--r)) translateY(46px) scaleY(1); opacity: 0 } }
+@keyframes fxP { 0% { transform: translate(0,0) scale(1); opacity: 1 } 70% { opacity: 1 } 100% { transform: translate(var(--x), var(--y)) scale(.3) rotate(180deg); opacity: 0 } }
+.pop { font-size: 16px; color: var(--zap); text-shadow: 0 0 10px rgba(43,255,110,.9), 0 0 2px #fff; z-index: 4; }
+
+/* Navigation nach Konzept: leuchtend blau, pulsierend, angedockt */
+.nav { position: relative; z-index: 3; height: 76px; padding: 6px 10px 12px; gap: 6px;
+  background: linear-gradient(180deg, rgba(14,22,56,.98), #070b1f); border-top: 1px solid rgba(80,150,255,.28);
+  box-shadow: 0 -10px 30px rgba(20,80,255,.12); }
+.nav button { color: var(--nav-blue-hi); border-radius: 16px; font-size: 11.5px; }
+.nav button svg { color: var(--nav-blue); filter: drop-shadow(0 0 4px rgba(47,139,255,.8)); animation: navPulse 2.4s ease-in-out infinite; }
+.nav button:nth-child(2) svg { animation-delay: .3s } .nav button:nth-child(3) svg { animation-delay: .6s } .nav button:nth-child(4) svg { animation-delay: .9s }
+@keyframes navPulse { 0%,100% { filter: drop-shadow(0 0 3px rgba(47,139,255,.6)); opacity: .82 } 50% { filter: drop-shadow(0 0 9px rgba(80,160,255,1)); opacity: 1 } }
+.nav button.on { color: #fff; background: radial-gradient(80% 90% at 50% 40%, rgba(47,139,255,.38), rgba(47,139,255,.08)); box-shadow: inset 0 0 0 1px rgba(120,180,255,.45); animation: navOn 2s ease-in-out infinite; }
+.nav button.on svg { color: #9fd0ff; }
+.nav button.on::before { top: auto; bottom: 3px; width: 30px; border-radius: 3px; background: var(--nav-blue-hi); box-shadow: 0 0 10px var(--nav-blue), 0 0 20px var(--nav-blue); }
+@keyframes navOn { 0%,100% { box-shadow: inset 0 0 0 1px rgba(120,180,255,.45), 0 0 10px rgba(47,139,255,.25) } 50% { box-shadow: inset 0 0 0 1px rgba(160,205,255,.8), 0 0 22px rgba(47,139,255,.6) } }
+.homebar { bottom: 4px; }
+
+/* „Super gemacht!“-Feier */
+.cele { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 28px; background: rgba(2,4,14,.62); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: fadeIn .25s ease; }
+.cele[hidden] { display: none; }
+.cele-card { position: relative; width: 100%; max-width: 290px; padding: 30px 20px 22px; border-radius: 24px; text-align: center; overflow: hidden;
+  border: 1px solid rgba(246,196,83,.5); background: radial-gradient(90% 60% at 50% 100%, rgba(246,160,40,.35), transparent 70%), linear-gradient(170deg, #142050, #0a0f2a);
+  box-shadow: 0 0 60px rgba(246,196,83,.25); animation: celePop .55s cubic-bezier(.34,1.56,.64,1); }
+.cele-card .big { width: 92px; height: 92px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; border: 4px solid var(--zap); background: rgba(43,255,110,.15);
+  box-shadow: 0 0 30px var(--zap), inset 0 0 18px rgba(43,255,110,.4); color: #fff; animation: bigPulse 1.4s ease-in-out infinite; }
+@keyframes bigPulse { 0%,100% { box-shadow: 0 0 24px var(--zap), inset 0 0 18px rgba(43,255,110,.4) } 50% { box-shadow: 0 0 46px var(--zap), inset 0 0 24px rgba(43,255,110,.6) } }
+.cele-card h3 { font-size: 24px; font-weight: 700; }
+.cele-card .cx { font: 700 26px var(--num); color: var(--zap); text-shadow: 0 0 14px rgba(43,255,110,.8); margin-top: 4px; }
+.cele-card small { display: block; margin-top: 12px; color: var(--muted); font-size: 12px; }
+.cele-card .spark { top: 34%; width: 18px; height: 18px; margin: -9px; animation-duration: 1.8s; }
+.cele-card .spark.dot { width: 5px; height: 5px; margin: -2.5px; }
+.cele-card .star { position: absolute; width: 16px; height: 16px; background: #ffd35c; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); filter: drop-shadow(0 0 6px #ffb020); animation: twinkle 1.6s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { transform: scale(.7); opacity: .6 } 50% { transform: scale(1.15); opacity: 1 } }
+[data-motion="reduced"] .cele-card .star { animation: none; }
+@keyframes celePop { 0% { transform: scale(.6); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+
+/* Steuerung unter dem Telefon */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.ctl { height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 600; border: 1px solid var(--line-hi); background: var(--panel); color: var(--text-2); }
+.ctl[aria-pressed="true"] { border-color: var(--teal); color: var(--teal); }
+
+/* Reduzierte Animationen: Schleifen aus, Abhaken bleibt sichtbar, aber ohne Funkenflug */
+[data-motion="reduced"] .grid-floor::before, [data-motion="reduced"] .mote, [data-motion="reduced"] .spark,
+[data-motion="reduced"] .nav button svg, [data-motion="reduced"] .nav button.on, [data-motion="reduced"] .trophy svg,
+[data-motion="reduced"] .trophy .shine, [data-motion="reduced"] .cele-card .big { animation: none !important; }
+[data-motion="reduced"] .mote, [data-motion="reduced"] .spark, [data-motion="reduced"] .fx .p, [data-motion="reduced"] .fx .ray { display: none; }
+
+/* Neu-Liste in der Doku */
+.news { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.news li { padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font-size: 13.5px; color: var(--text-2); }
+.news b { display: block; color: var(--text); font-size: 14.5px; margin-bottom: 3px; }
+@media (max-width: 620px) { .news { grid-template-columns: minmax(0,1fr); } }
+</style>
+
+<div class="page">
+  <div class="stage">
+    <div class="phone" aria-label="Vorschau der neuen Startseite">
+      <div class="screen">
+        <div class="statusbar"><span>17:15</span><span>57 %</span></div>
+        <div class="fx-bg" aria-hidden="true"><div class="grid-floor"></div><span class="mote" style="left:8%;animation-duration:9s;animation-delay:0s"></span><span class="mote g" style="left:22%;animation-duration:12s;animation-delay:3s"></span><span class="mote v" style="left:37%;animation-duration:10s;animation-delay:6s"></span><span class="mote" style="left:51%;animation-duration:13s;animation-delay:1.5s"></span><span class="mote g" style="left:64%;animation-duration:9.5s;animation-delay:4.5s"></span><span class="mote" style="left:78%;animation-duration:11s;animation-delay:2s"></span><span class="mote v" style="left:90%;animation-duration:12.5s;animation-delay:7s"></span><span class="mote" style="left:30%;animation-duration:14s;animation-delay:8s"></span><span class="mote g" style="left:70%;animation-duration:10.5s;animation-delay:9s"></span></div>
+        <div class="scroll" id="scroll">
+          <header class="appbar">
+            <div class="av"><div class="av-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20l7-11 4 6 2.5-3.5L22 20z"/></svg></div></div>
+            <div class="who">
+              <strong>Elias <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></strong>
+              <span><b>LV 4</b> · Rookie · 60 %</span>
+            </div>
+            <span class="streak"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c4 0 7-2.8 7-7 0-4.5-3.5-7-4.5-11-1.5 2-2 4-2 5.5C11 8 9.5 6.5 9 5c-2 2.5-4 6-4 10 0 4.2 3 7 7 7z"/></svg>3</span>
+            <button class="iconbtn" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM19.4 13.5l1.6 1.2-1.9 3.3-1.9-.7a7.4 7.4 0 0 1-2.2 1.3L14.7 21h-3.8l-.3-2.4a7.4 7.4 0 0 1-2.2-1.3l-1.9.7-1.9-3.3 1.6-1.2a7.6 7.6 0 0 1 0-3l-1.6-1.2L6.5 6l1.9.7a7.4 7.4 0 0 1 2.2-1.3L10.9 3h3.8l.3 2.4c.8.3 1.6.8 2.2 1.3l1.9-.7L21 9.3l-1.6 1.2a7.6 7.6 0 0 1 0 3z"/></svg></button>
+          </header>
+
+          <section class="hero">
+            <img src="data:image/jpeg;base64,__HERO__" alt="">
+            <div class="hero-text">
+              <h1>Hey Elias!</h1>
+              <p>Du schaffst das. Noch 8 Aufgaben bis zum Tagesziel.</p>
+            </div>
+          </section>
+
+          <div class="wrap">
+            <section class="pcard" aria-label="Tagesfortschritt">
+              <div class="prow">
+                <div class="ring">
+                  <svg viewBox="0 0 84 84"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3cf58f"/><stop offset="1" stop-color="#22d8c8"/></linearGradient></defs>
+                    <circle cx="42" cy="42" r="36" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/>
+                    <circle class="val" id="ringVal" cx="42" cy="42" r="36" fill="none" stroke="url(#rg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="129"/>
+                  </svg>
+                  <div class="ring-c"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg><b><span id="doneN">6</span><i>/</i>14</b></div>
+                </div>
+                <div class="pmain">
+                  <h2>Deine Tagesroutine</h2>
+                  <p id="doneTxt">6 von 14 erledigt</p>
+                  <div class="bar"><i id="bar" style="transform:scaleX(.43)"></i></div>
+                </div>
+                <div class="xpt">
+                  <div class="trophy" aria-hidden="true">
+                    <svg viewBox="0 0 34 34">
+                      <defs>
+                        <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c2"/><stop offset=".35" stop-color="#ffd35c"/><stop offset=".7" stop-color="#f0a92a"/><stop offset="1" stop-color="#b9771a"/></linearGradient>
+                        <linearGradient id="shineG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                        <clipPath id="cupClip"><path d="M9 4h16v8.5a8 8 0 0 1-16 0zM15 20h4v4h-4zM10.5 27c0-2 2.5-3.5 6.5-3.5s6.5 1.5 6.5 3.5v2h-13z"/></clipPath>
+                      </defs>
+                      <path d="M9 6.5H5v2a5 5 0 0 0 5 5M25 6.5h4v2a5 5 0 0 1-5 5" fill="none" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round"/>
+                      <g clip-path="url(#cupClip)">
+                        <rect width="34" height="34" fill="url(#gold)"/>
+                        <path d="M12 6v6a5 5 0 0 0 3 4.6" stroke="#fff8d8" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>
+                        <rect class="shine" x="0" y="-4" width="9" height="42" fill="url(#shineG)" transform="skewX(-20)"/>
+                      </g>
+                      <path d="M17 7.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#fff6cf" opacity=".9"/>
+                    </svg>
+                    <span class="spark" style="--x:-22px;--y:-16px;animation-delay:0s"></span>
+                    <span class="spark dot" style="--x:20px;--y:-20px;animation-delay:.35s"></span>
+                    <span class="spark" style="--x:24px;--y:4px;animation-delay:.7s"></span>
+                    <span class="spark dot" style="--x:-20px;--y:10px;animation-delay:1.05s"></span>
+                    <span class="spark" style="--x:4px;--y:-26px;animation-delay:1.4s"></span>
+                    <span class="spark dot" style="--x:-8px;--y:-24px;animation-delay:1.75s"></span>
+                  </div>
+                  <b id="xpN">+70</b><span>XP HEUTE</span>
+                </div>
+              </div>
+              <div class="pfoot">
+                <div><b class="c-gold">3 Tage</b><span>Serie</span></div>
+                <div><b class="c-violet">LV 4</b><span>48/80 XP</span></div>
+                <div><b class="c-blue">2/5</b><span>Wochenziel</span></div>
+              </div>
+            </section>
+
+            <div class="sec">
+              <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Meine Routinen</h2>
+              <span class="date">Mittwoch, 2. Dez.</span>
+            </div>
+
+            <div class="tabs" role="tablist" id="tabs"></div>
+            <div class="list" id="list"></div>
+            <button class="more"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Aufgabe hinzufügen</button>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Navigation">
+          <button class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7.5 9 7.5M5.5 9v11.5h13V9M10 20.5v-6h4v6"/></svg>Home</button>
+          <button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Stats</button>
+          <button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v3M8 21h8M9 21c0-2 1-4 3-4s3 2 3 4"/></svg>Erfolge</button>
+          <button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l9.5 5-9.5 5-9.5-5zM2.5 12l9.5 5 9.5-5M2.5 16.5l9.5 5 9.5-5"/></svg>Level</button>
+        </nav>
+        <div class="cele" id="cele" hidden>
+          <div class="cele-card">
+            <span class="spark" style="--x:-90px;--y:-50px"></span><span class="spark" style="--x:90px;--y:-40px;animation-delay:.3s"></span>
+            <span class="spark" style="--x:-70px;--y:40px;animation-delay:.6s"></span><span class="spark" style="--x:80px;--y:50px;animation-delay:.9s"></span>
+            <span class="spark dot" style="--x:-40px;--y:-80px;animation-delay:.45s"></span><span class="spark dot" style="--x:50px;--y:-70px;animation-delay:1.1s"></span><span class="spark" style="--x:-110px;--y:-10px;animation-delay:0.15s"></span><span class="spark" style="--x:110px;--y:0px;animation-delay:0.75s"></span><span class="spark" style="--x:-30px;--y:-95px;animation-delay:1.3s"></span><span class="spark dot" style="--x:35px;--y:90px;animation-delay:0.5s"></span><span class="spark dot" style="--x:-95px;--y:75px;animation-delay:1.5s"></span><span class="spark dot" style="--x:100px;--y:-85px;animation-delay:0.2s"></span><span class="star" style="left:18px;top:24px"></span><span class="star" style="right:22px;top:40px;animation-delay:.4s"></span><span class="star" style="left:30px;bottom:30px;animation-delay:.8s;width:12px;height:12px"></span><span class="star" style="right:34px;bottom:42px;animation-delay:1.2s;width:12px;height:12px"></span><span class="star" style="left:50%;bottom:8px;margin-left:-10px;width:20px;height:20px;animation-delay:.6s"></span>
+            <div class="big"><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+            <h3 id="celeTitle">Super gemacht!</h3>
+            <div class="cx" id="celeXp">+10 XP</div>
+            <small>Tippen zum Schließen</small>
+          </div>
+        </div>
+        <span class="homebar"></span>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="ctl" id="demoCele">Feier-Effekt zeigen</button>
+      <button class="ctl" id="motionBtn" aria-pressed="false">Reduzierte Animationen</button>
+    </div>
+    <p class="stage-note" id="sysHint" hidden>Dein Handy meldet „Animationen reduzieren“. Die Effekte laufen hier trotzdem. Abschalten geht mit dem Knopf oben.</p>
+    <p class="stage-note">Interaktiv: Aufgaben abhaken (mit Ton), Tageszeit wechseln. Gerät: 360–412 dp Breite.</p>
+  </div>
+
+  <div class="docs">
+    <header>
+      <span class="eyebrow">Designvorschlag · Startseite</span>
+      <h1>LEVEL UP Startseite 2.0</h1>
+      <p class="lead">Version 2 mit deinem Feedback: mehr Glanz, mehr Funken, mehr Leben. Der erste Bildschirm zeigt jetzt Profil, Tagesfortschritt und die ersten Aufgaben, ohne dass etwas abgeschnitten oder verdeckt wird. Noch kein App-Code geändert.</p>
+    </header>
+
+
+    <section>
+      <h2>Neu in dieser Runde</h2>
+      <ul class="news">
+        <li><b>Dein Bild im Kopfbereich</b>Hinter „Hey Elias!“ liegt jetzt dein Gaming-Bild. Ein dunkler Verlauf hält Text und Symbole lesbar.</li>
+        <li><b>Goldener Pokal</b>Der XP-Pokal ist massiv golden, ein Lichtstreifen läuft über ihn und er sprüht ständig kleine Funken.</li>
+        <li><b>Abhaken mit Funkenregen</b>Knallgrünes Häkchen mit Lichtblitz, Strahlen, Schockwelle sowie grünen und goldenen Funken, dazu ein kurzer Ton.</li>
+        <li><b>Leuchtende Navigation</b>Aufbau wie im Konzept: Icon über Text. Alle vier Reiter leuchten blau und pulsieren versetzt, der aktive am stärksten.</li>
+        <li><b>Animierter Hintergrund</b>Ein Neon-Gitterboden läuft langsam auf dich zu, Lichtpunkte steigen wie XP auf. Passt zum Level-up-Thema und läuft flüssig.</li>
+        <li><b>„Super gemacht!“-Feier</b>Erscheint, wenn eine Tageszeit komplett ist (oder über den Knopf unter dem Handy).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Was an der aktuellen Version nicht stimmt</h2>
+      <div class="compare">
+        <figure>
+          <img src="data:image/jpeg;base64,__BEFORE__" alt="Screenshot der aktuellen Startseite">
+          <figcaption>Aktuell, auf deinem Android-Handy</figcaption>
+        </figure>
+        <ul class="issues">
+          <li><span class="tag">Layout</span><div><b>Kopfzeile fehlt.</b><p>Avatar, Level und Einstellungen liegen im Hero und rutschen hinter die Leiste des Browsers. Der Hero ist oben abgeschnitten.</p><p class="fix">Neu: eigene App-Leiste mit Avatar, Level, Serie und Zahnrad, die beim Scrollen oben bleibt.</p></div></li>
+          <li><span class="tag">Navigation</span><div><b>Die Navigation verdeckt Inhalt.</b><p>Sie schwebt halbtransparent über der Liste, darunter scheinen Karten durch („weggeräumt“).</p><p class="fix">Neu: fest angedockte, deckende Leiste. Der Inhalt endet darüber.</p></div></li>
+          <li><span class="tag">Typografie</span><div><b>Schrift zu groß, ohne feste Stufen.</b><p>Begrüßung 44 px, Abschnittstitel 22 px, Aufgaben 16,5 px. Dadurch bricht „2 von 14 Aufgaben erledigt“ auf drei Zeilen um.</p><p class="fix">Neu: 5 Schriftstufen (28 / 18 / 16 / 15 / 13 px), Zeilen brechen nicht mehr um.</p></div></li>
+          <li><span class="tag">Proportionen</span><div><b>Elemente zu groß für die Breite.</b><p>Ring 124 px, Häkchen 48 px, Icon 44 px. Eine Aufgabe ist rund 100 px hoch, auf den ersten Bildschirm passt nur eine.</p><p class="fix">Neu: Ring 84 px, Aufgabenkarte 64 px hoch. Auf den ersten Bildschirm passen 4 bis 5 Aufgaben.</p></div></li>
+          <li><span class="tag">Hierarchie</span><div><b>Zu viele Pillen und Rahmen.</b><p>„Serie 0“, „Noch 12“, „Alle ▾“ und die XP-Box konkurrieren mit gleichem Gewicht um Aufmerksamkeit.</p><p class="fix">Neu: eine ruhige Kennzahlenzeile (Serie · Level · Wochenziel) mit Trennlinien statt Pillen.</p></div></li>
+          <li><span class="tag">Farbe</span><div><b>Farben ohne feste Rolle.</b><p>Orange, Gold, Türkis, Grün, Blau und Violett stehen gleichzeitig im Bild.</p><p class="fix">Neu: jede Farbe hat genau eine Bedeutung (siehe Farbrollen unten).</p></div></li>
+          <li><span class="tag">Struktur</span><div><b>Drei lange Blöcke untereinander.</b><p>14 Aufgaben in drei Abschnitten erzeugen lange Scrollwege.</p><p class="fix">Neu: Tageszeit-Tabs mit Zähler. Die passende Tageszeit ist automatisch gewählt.</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Spezifikation</h2>
+      <div class="spec">
+        <div class="box">
+          <h3>Schriftstufen</h3>
+          <div class="tscale">
+            <div><span style="font-size:28px;font-weight:700;line-height:1">Hey Elias!</span><code>28 / 700</code></div>
+            <div><span style="font-size:18px;font-weight:700">Meine Routinen</span><code>18 / 700</code></div>
+            <div><span style="font-size:16px;font-weight:600">Deine Tagesroutine</span><code>16 / 600</code></div>
+            <div><span style="font-size:15px;font-weight:600">Bett machen</span><code>15 / 600</code></div>
+            <div><span style="font-size:13px;color:var(--muted)">Decke glatt, Kissen hin</span><code>13 / 400</code></div>
+            <div><span style="font:600 13px var(--num);color:var(--teal)">+10 XP · 6/14</span><code>Zahlen: Chakra Petch</code></div>
+          </div>
+        </div>
+        <div class="box">
+          <h3>Farbrollen</h3>
+          <div class="roles">
+            <div><span class="sw" style="background:var(--blue)"></span><span><b>Blau</b> · Bedienung, Navigation, Auswahl</span></div>
+            <div><span class="sw" style="background:var(--green)"></span><span><b>Neon-Grün</b> · erledigt, Fortschritt</span></div>
+            <div><span class="sw" style="background:var(--teal)"></span><span><b>Türkis</b> · offene XP-Belohnung</span></div>
+            <div><span class="sw" style="background:var(--gold)"></span><span><b>Gold</b> · XP heute, Serie, Trophäen</span></div>
+            <div><span class="sw" style="background:var(--violet)"></span><span><b>Violett</b> · Level und Rang</span></div>
+            <div><span class="sw" style="background:var(--card)"></span><span><b>Navy</b> · Flächen in zwei Stufen</span></div>
+          </div>
+        </div>
+        <div class="box">
+          <h3>Maße</h3>
+          <table class="metrics">
+            <tr><td>Seitenrand</td><td>16 px</td></tr>
+            <tr><td>Raster</td><td>4 / 8 px</td></tr>
+            <tr><td>Abstand zwischen Abschnitten</td><td>24 px</td></tr>
+            <tr><td>Abstand zwischen Aufgaben</td><td>8 px</td></tr>
+            <tr><td>App-Leiste / Hero</td><td>56 / 252 px</td></tr>
+            <tr><td>Aufgabenkarte</td><td>64 px, Radius 16</td></tr>
+            <tr><td>Tippfläche Häkchen</td><td>48 px (sichtbar 32)</td></tr>
+            <tr><td>Navigation</td><td>76 px + Systemleiste</td></tr>
+          </table>
+        </div>
+        <div class="box">
+          <h3>Bleibt wie bisher</h3>
+          <table class="metrics">
+            <tr><td>Abhak-Animation, Partikel, „+XP“</td><td>ja</td></tr>
+            <tr><td>Sounds und Feiern</td><td>ja</td></tr>
+            <tr><td>Dark Mode, Glas-Effekte, Glow</td><td>ja</td></tr>
+            <tr><td>Reduzierte Animationen</td><td>schaltet Schleifen ab</td></tr>
+            <tr><td>Stats, Erfolge, Level</td><td>folgen danach</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="decide">
+      <h2>Noch offen</h2>
+      <p style="color:var(--text-2)">Diese drei Punkte habe ich wie empfohlen umgesetzt. Sag Bescheid, falls du es anders willst.</p>
+      <ol>
+        <li><b>Tageszeit-Tabs</b> statt drei Blöcken untereinander. Alternative: alle drei Blöcke bleiben sichtbar, aber mit den kompakten Karten.</li>
+        <li><b>Kennzahlenzeile</b> unter dem Ring (Serie, Level, Wochenziel). Passt das so, oder lieber nur Serie?</li>
+        <li><b>Beschreibung</b> der Aufgaben einzeilig gekürzt. Falls Elias lange Hinweise braucht, zeige ich sie beim Antippen.</li>
+      </ol>
+    </section>
+  </div>
+</div>
+
+<script>
+const ICON = {
+  bed: 'M3 18V7M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-7v1M7 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  broom: 'M14 4l-4 7M7.5 10.5l6 3.5-2 6.5c-3-.5-6.5-2.5-8-5.5l4-4.5zM9 16l-1.5 2M12 17.5l-.8 2.2',
+  droplet: 'M12 3.5c3 4 6 7.2 6 10.5a6 6 0 0 1-12 0c0-3.3 3-6.5 6-10.5z',
+  utensils: 'M6 3v7a2 2 0 0 0 4 0V3M8 3v18M17 21V3c-2 1-3 3.5-3 7 0 1.5 1 2 3 2',
+  backpack: 'M6 9a6 6 0 0 1 12 0v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM9 3.5h6M8 21v-6h8v6M10 9h4',
+  grain: 'M12 21V9M12 13c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 13c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4zM12 17.5c-2.5 0-4-1.5-4-4 2.5 0 4 1.5 4 4zM12 17.5c2.5 0 4-1.5 4-4-2.5 0-4 1.5-4 4z',
+  egg: 'M12 3c-3.5 0-6.5 6-6.5 10.5a6.5 6.5 0 0 0 13 0C18.5 9 15.5 3 12 3z',
+  book: 'M3 5.5c3-1 6-1 9 1v13c-3-2-6-2-9-1zM21 5.5c-3-1-6-1-9 1v13c3-2 6-2 9-1z',
+  sparkles: 'M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z',
+  door: 'M5 21V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21M3 21h18M15 12h.01',
+  lock: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11M12 15v2',
+  shirt: 'M8 3l-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z',
+  tooth: 'M7.5 3C5 3 4 5 4 7.5c0 3 1.5 4.5 2 7.5.4 2.5 1 6 2.5 6s1.5-4.5 3.5-4.5 2 4.5 3.5 4.5 2.1-3.5 2.5-6c.5-3 2-4.5 2-7.5C20 5 19 3 16.5 3 14.5 3 14 4 12 4S9.5 3 7.5 3z',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',
+  sunrise: 'M17 18a5 5 0 0 0-10 0M12 3v6M8.5 6.5L12 3l3.5 3.5M2 18h2M20 18h2M2 22h20',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'
+};
+const svg = (n, s = 20, w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]}"/></svg>`;
+
+const groups = [
+  { id: 'm', label: 'Morgens', icon: 'sunrise', tasks: [
+    ['Bett machen', 'Decke glatt, Kissen an seinen Platz', 'bed', 10, 1],
+    ['Zimmer aufräumen', 'Boden frei, Kleidung weggeräumt', 'broom', 15, 1],
+    ['Wasser trinken', 'Ein großes Glas nach dem Aufstehen', 'droplet', 10, 1],
+    ['Frühstücken', 'Mit Energie in den Tag', 'utensils', 10, 1],
+    ['Schulsachen kontrollieren', 'Hefte, Bücher, Stundenplan', 'backpack', 15, 0]]},
+  { id: 'd', label: 'Tagsüber', icon: 'sun', tasks: [
+    ['Futter kontrollieren', 'Futter und Wasser im Stall', 'grain', 10, 1],
+    ['Eier holen', 'Nester checken, Eier reinbringen', 'egg', 10, 0],
+    ['Hausaufgaben erledigen', 'Konzentriert und vollständig', 'book', 20, 0],
+    ['Zimmer ordentlich halten', 'Kurzer Check am Nachmittag', 'sparkles', 10, 0]]},
+  { id: 'e', label: 'Abends', icon: 'moon', tasks: [
+    ['Hühner reinlassen', 'Alle im Stall, Tür zu', 'door', 15, 0],
+    ['Legefächer schließen', 'Klappen sichern für die Nacht', 'lock', 10, 0],
+    ['Sachen für morgen', 'Kleidung und Tasche bereitlegen', 'shirt', 15, 0],
+    ['Zähne putzen', 'Zwei Minuten, gründlich', 'tooth', 10, 0],
+    ['Rechtzeitig schlafen', 'Handy weg, Licht aus', 'moon', 15, 0]]}
+];
+let active = 'm';
+const tabsEl = document.getElementById('tabs'), listEl = document.getElementById('list');
+
+function totals() {
+  let done = 0, all = 0, xp = 0;
+  groups.forEach(g => g.tasks.forEach(t => { all++; if (t[4]) { done++; xp += t[3]; } }));
+  return { done, all, xp };
+}
+function renderTabs() {
+  tabsEl.innerHTML = groups.map(g => {
+    const d = g.tasks.filter(t => t[4]).length, n = g.tasks.length;
+    return `<button role="tab" aria-selected="${g.id === active}" class="tab ${g.id === active ? 'on' : ''} ${d === n ? 'full' : ''}" data-g="${g.id}">
+      <span class="tab-top">${svg(g.icon, 15)}${g.label}</span><span class="tab-n">${d}/${n}</span>
+      <span class="mini"><i style="transform:scaleX(${d / n})"></i></span></button>`;
+  }).join('');
+}
+function renderList() {
+  const g = groups.find(x => x.id === active);
+  listEl.innerHTML = g.tasks.map((t, i) => `
+    <button class="task ${t[4] ? 'done' : ''}" data-i="${i}" role="checkbox" aria-checked="${!!t[4]}">
+      <svg class="chk" viewBox="0 0 32 32"><circle class="r" cx="16" cy="16" r="14"/><circle class="f" cx="16" cy="16" r="14"/><path d="M10 16.5l4 4 8-9"/></svg>
+      <span class="ti">${svg(t[2], 20)}</span>
+      <span class="tt"><b>${t[0]}</b><span>${t[1]}</span></span>
+      <span class="xp">+${t[3]} XP</span>
+    </button>`).join('');
+}
+function renderSummary() {
+  const { done, all, xp } = totals();
+  document.getElementById('doneN').textContent = done;
+  document.getElementById('doneTxt').textContent = `${done} von ${all} erledigt`;
+  document.getElementById('xpN').textContent = `+${xp}`;
+  document.getElementById('bar').style.transform = `scaleX(${done / all})`;
+  document.getElementById('ringVal').setAttribute('stroke-dashoffset', 226.2 * (1 - done / all));
+}
+
+const screenEl = document.querySelector('.screen');
+// Effekte sind Kern der App: an, bis man sie hier selbst abschaltet. Die Systemeinstellung wird nur angezeigt.
+let reduced = false;
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('sysHint').hidden = false;
+const syncMotion = () => { screenEl.dataset.motion = reduced ? 'reduced' : 'full'; document.getElementById('motionBtn').setAttribute('aria-pressed', reduced); };
+document.getElementById('motionBtn').addEventListener('click', () => { reduced = !reduced; syncMotion(); });
+syncMotion();
+
+let ac;
+function ping(big) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + .01, out = ac.createGain(); out.gain.value = .25; out.connect(ac.destination);
+    const notes = big ? [784, 988, 1175, 1568] : [1319, 1976];
+    notes.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.type = 'sine';
+      const st = t + i * (big ? .08 : .06); g.gain.setValueAtTime(.0001, st); g.gain.exponentialRampToValueAtTime(.5, st + .006); g.gain.exponentialRampToValueAtTime(.0001, st + (big ? .6 : .35));
+      o.connect(g).connect(out); o.start(st); o.stop(st + .7); });
+  } catch (e) {}
+}
+
+function burst(card) {
+  const fx = document.createElement('span'); fx.className = 'fx';
+  let html = '<span class="flash"></span><span class="ring1"></span><span class="ring2"></span>';
+  if (!reduced) {
+    for (let i = 0; i < 10; i++) html += `<span class="ray" style="--r:${i * 36 + 18}deg"></span>`;
+    for (let i = 0; i < 28; i++) {
+      const a = Math.random() * Math.PI * 2, d = 46 + Math.random() * 60, k = i % 4 === 0 ? 's' : i % 3 === 0 ? 'w' : '';
+      html += `<span class="p ${k}" style="--x:${(Math.cos(a) * d).toFixed(1)}px;--y:${(Math.sin(a) * d * .8).toFixed(1)}px;animation-delay:${(Math.random() * 60) | 0}ms"></span>`;
+    }
+  }
+  fx.innerHTML = html; card.appendChild(fx);
+  card.classList.remove('zap'); void card.offsetWidth; card.classList.add('zap');
+  setTimeout(() => fx.remove(), 1200);
+}
+
+const cele = document.getElementById('cele');
+function celebrate(title, xp) {
+  document.getElementById('celeTitle').textContent = title;
+  document.getElementById('celeXp').textContent = `+${xp} XP`;
+  cele.hidden = false; ping(true);
+  clearTimeout(celebrate.t); celebrate.t = setTimeout(() => cele.hidden = true, 3200);
+}
+cele.addEventListener('click', () => cele.hidden = true);
+document.getElementById('demoCele').addEventListener('click', () => celebrate('Super gemacht!', totals().xp));
+
+tabsEl.addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; active = b.dataset.g; renderTabs(); renderList(); });
+listEl.addEventListener('click', e => {
+  const b = e.target.closest('.task'); if (!b) return;
+  const t = groups.find(x => x.id === active).tasks[+b.dataset.i];
+  t[4] = t[4] ? 0 : 1;
+  b.classList.toggle('done', !!t[4]); b.setAttribute('aria-checked', !!t[4]);
+  if (t[4]) { burst(b); ping(false); const p = document.createElement('span'); p.className = 'pop'; p.textContent = `+${t[3]} XP`; b.appendChild(p); setTimeout(() => p.remove(), 1000); }
+  renderTabs(); renderSummary();
+  const g = groups.find(x => x.id === active);
+  if (t[4] && g.tasks.every(x => x[4])) setTimeout(() => celebrate(`${g.label} geschafft!`, g.tasks.reduce((a, x) => a + x[3], 0)), 650);
+});
+renderTabs(); renderList(); renderSummary();
+</script>
