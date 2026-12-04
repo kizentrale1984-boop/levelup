@@ -59,7 +59,7 @@ function TaskCardInner({ task, done, ticks = 0, fix = false, sunset = '' }: { ta
       className={`tcard ${done ? 'done' : ''} ${zap ? 'zap' : ''} ${fix && !done ? 'fix' : ''}`}
       role="checkbox"
       aria-checked={done}
-      aria-label={`${task.title}, ${task.xp} XP, ${done ? 'erledigt' : 'offen'}`}
+      aria-label={`${task.title}, ${done ? 'erledigt' : 'offen'}`}
       onClick={onToggle}
     >
       <svg className="chk" viewBox="0 0 32 32" aria-hidden="true">
@@ -91,7 +91,6 @@ function TaskCardInner({ task, done, ticks = 0, fix = false, sunset = '' }: { ta
           </span>
         )}
       </span>
-      <span className="xp">+{task.xp} XP</span>
 
       {bursts.map((b) =>
         b.on ? (
@@ -110,11 +109,6 @@ function TaskCardInner({ task, done, ticks = 0, fix = false, sunset = '' }: { ta
           </span>
         ) : null,
       )}
-      {bursts.map((b) => (
-        <span key={`x${b.id}`} className={`pop ${b.on ? '' : 'off'}`} aria-hidden="true">
-          {b.on ? `+${b.xp} XP` : `−${b.xp} XP`}
-        </span>
-      ))}
     </button>
   )
 }

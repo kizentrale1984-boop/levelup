@@ -19,7 +19,7 @@ const STARS = [
 
 /** Große Einblendungen (Tageszeit geschafft, Tagesziel, Level-up) und Toasts (Trophäen). */
 export function Celebrations() {
-  const { celebrations, dismissCelebration, stats, reducedMotion } = useStore()
+  const { celebrations, dismissCelebration, reducedMotion } = useStore()
   const overlay = celebrations.find((c) => c.kind === 'goal' || c.kind === 'levelup' || c.kind === 'group')
   const toast = celebrations.find((c) => c.kind === 'achievement')
 
@@ -70,8 +70,7 @@ export function Celebrations() {
                   <Icon name="check" size={50} stroke={3} />
                 </div>
                 <h3>{overlay.kind === 'goal' ? 'Super gemacht!' : `${GROUP_META[overlay.group].label} geschafft!`}</h3>
-                {overlay.kind === 'goal' && <p className="muted">Tagesziel erreicht</p>}
-                <div className="cx">+{overlay.kind === 'goal' ? stats.today.xp : overlay.xp} XP</div>
+                {overlay.kind === 'goal' && <p className="muted">Alles für heute erledigt</p>}
               </>
             )}
             <small>Tippen zum Schließen</small>

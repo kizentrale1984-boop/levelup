@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { dateKey, WEEKDAY_SHORT, WEEK_ORDER } from '../domain/dates'
 import { XP_BY_SIZE } from '../domain/levels'
 import { describeRepeat } from '../domain/schedule'
-import type { GroupId, Repeat, Task, TaskSize } from '../domain/types'
+import type { GroupId, Repeat, Task } from '../domain/types'
 import { uid } from '../data/defaults'
 import { useStore } from '../state/store'
 import { GROUP_META } from '../ui/groups'
@@ -102,23 +102,6 @@ export function TaskEditor({ task, isNew, onClose }: { task: Task | null; isNew:
           />
         </div>
 
-        <div className="field">
-          <span>Größe und XP</span>
-          <Segmented
-            label="Größe"
-            value={t.size}
-            onChange={(s: TaskSize) => set({ size: s, xp: XP_BY_SIZE[s] })}
-            options={[
-              { value: 'small', label: `Klein · ${XP_BY_SIZE.small}` },
-              { value: 'medium', label: `Mittel · ${XP_BY_SIZE.medium}` },
-              { value: 'large', label: `Groß · ${XP_BY_SIZE.large}` },
-            ]}
-          />
-          <div className="stepper-row">
-            <span className="muted small">Eigener XP-Wert</span>
-            <Stepper id="task-xp" value={t.xp} min={1} max={100} step={5} onChange={(xp) => set({ xp })} suffix="XP" />
-          </div>
-        </div>
 
         <div className="field">
           <span>Wer macht das?</span>

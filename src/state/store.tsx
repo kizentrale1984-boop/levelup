@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ACHIEVEMENTS, newlyEarned, type AchievementDef } from '../domain/achievements'
 import { dateKey } from '../domain/dates'
-import { levelFromXp } from '../domain/levels'
 import { syncDay, type Who } from '../domain/schedule'
 import { applySwap, KID_NAME, other, shortDay } from '../domain/family'
 import { codeId, decodeCode, encodeCode, type CodeMsg } from '../domain/codes'
@@ -174,27 +173,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const groupDone =
         !wasDone && after.today.groups[g].due > 0 && after.today.groups[g].done === after.today.groups[g].due
       const goalNow = !wasDone && after.today.goal && !before.today.goal
-      const lvBefore = levelFromXp(before.totalXp).level
-      const lvAfter = levelFromXp(after.totalXp).level
 
       // Sounds: immer nur den wichtigsten Effekt spielen, damit es nicht nervt
       const queue: Celebration[] = []
-      if (lvAfter > lvBefore) {
-        play('levelup')
-        queue.push({ kind: 'levelup', id: celebId++, level: lvAfter })
-      } else if (goalNow) play('goal')
+      // Notiz-Version: keine Level- und Trophäen-Einblendungen mehr
+      if (goalNow) play('goal')
       else if (groupDone) play('group')
-      else if (earned.length) play('achievement')
       else play(wasDone ? 'uncheck' : 'check')
 
       if (goalNow) queue.unshift({ kind: 'goal', id: celebId++ })
-      else if (groupDone && lvAfter === lvBefore) {
+      else if (groupDone) {
         const gx = Object.values(next.history[key]?.done ?? {})
           .filter((c) => c.group === g)
           .reduce((a, c) => a + c.xp, 0)
         queue.unshift({ kind: 'group', id: celebId++, group: g, xp: gx })
       }
-      for (const a of earned) queue.push({ kind: 'achievement', id: celebId++, ach: a })
       celebrate(queue)
 
       return { checked: !wasDone, xp: task.xp, groupDone }

@@ -6,10 +6,9 @@ import { exportJson } from '../data/storage'
 import { useStore } from '../state/store'
 import { AVATAR_ICONS, Icon } from '../ui/Icon'
 import { ConfirmButton, Segmented, Sheet, Toggle } from '../ui/primitives'
-import { Stepper } from './TaskEditor'
 
 export function SettingsSheet({ open, onClose, onManage }: { open: boolean; onClose: () => void; onManage: () => void }) {
-  const { state, updateSettings, resetProgress, resetAll, importData, setProfile } = useStore()
+  const { state, updateSettings, resetAll, importData, setProfile } = useStore()
   const s = state.settings
   const fileRef = useRef<HTMLInputElement>(null)
   const fileRef2 = useRef<HTMLInputElement>(null)
@@ -114,25 +113,6 @@ export function SettingsSheet({ open, onClose, onManage }: { open: boolean; onCl
           />
         </div>
 
-        <h3 className="form-h">Ziele</h3>
-        <div className="field">
-          <span>Tagesziel: Anteil erledigter Aufgaben</span>
-          <Segmented
-            label="Tagesziel"
-            value={String(s.dailyGoalPct)}
-            onChange={(v) => updateSettings({ dailyGoalPct: Number(v) })}
-            options={['60', '75', '90', '100'].map((v) => ({ value: v, label: `${v} %` }))}
-          />
-        </div>
-        <div className="stepper-row">
-          <span>Wochenziel: Tage mit Tagesziel</span>
-          <Stepper id="set-wdays" value={s.weeklyGoalDays} min={1} max={7} step={1} onChange={(n) => updateSettings({ weeklyGoalDays: n })} />
-        </div>
-        <div className="stepper-row">
-          <span>Wochenziel: XP</span>
-          <Stepper id="set-wxp" value={s.weeklyGoalXp} min={50} max={5000} step={50} onChange={(n) => updateSettings({ weeklyGoalXp: n })} />
-        </div>
-
         <h3 className="form-h">Aufgaben</h3>
         <button className="btn wide" onClick={onManage}>
           <Icon name="list" size={18} /> Aufgaben verwalten ({state.tasks.length})
@@ -184,7 +164,6 @@ export function SettingsSheet({ open, onClose, onManage }: { open: boolean; onCl
         {msg && <p className="note">{msg}</p>}
 
         <div className="btn-row">
-          <ConfirmButton label="Fortschritt zurücksetzen" confirmLabel="Sicher? Tippen zum Löschen" onConfirm={() => { resetProgress(); setMsg('Fortschritt zurückgesetzt.') }} />
           <ConfirmButton label="Alles zurücksetzen" confirmLabel="Wirklich alles?" onConfirm={() => { resetAll(); setMsg('App auf Anfang gesetzt.') }} />
         </div>
       </div>

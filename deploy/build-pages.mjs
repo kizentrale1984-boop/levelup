@@ -11,7 +11,7 @@ rmSync(out, { recursive: true, force: true })
 mkdirSync(out)
 
 const PROFILES = [
-  { id: 'papa', name: 'LEVEL UP Papa', label: 'Papa', theme: '#0c0b22', text: 'Papa-Zentrale: Kontrolle, Dienstplan, Nachbessern' },
+  { id: 'papa', name: 'LEVEL UP Papa', label: 'Papa', theme: '#0c0b22', text: 'Überblick: wer heute was zu tun hat' },
   { id: 'elias', name: 'LEVEL UP Elias', label: 'Elias', theme: '#050816', text: 'Neon-Welt' },
   { id: 'melena', name: 'LEVEL UP Melena', label: 'Melena', theme: '#1a0833', text: 'Polarlicht-Welt' },
 ]
@@ -27,7 +27,7 @@ for (const p of PROFILES) {
         id: `./?app=${p.id}`,
         name: p.name,
         short_name: 'LEVEL UP',
-        description: 'Deine Tagesroutine als Spiel: Aufgaben abhaken, XP sammeln, leveln.',
+        description: 'Deine Aufgaben für heute und der Hühnerplan.',
         lang: 'de',
         start_url: './',
         scope: './',
@@ -98,8 +98,7 @@ ${PROFILES.map((p) => `<a class="card" href="${p.id}/"><img src="${p.id}.png" al
 <li>Dein Profil oben antippen.</li>
 <li>In Chrome oben rechts auf <b>⋮</b> tippen.</li>
 <li><b>„App installieren“</b> (oder „Zum Startbildschirm hinzufügen“ → „Installieren“) wählen.</li></ol>
-<p>Auf dem Windows-PC: Profil öffnen, dann in Chrome oder Edge in der Adresszeile auf das Installieren-Symbol klicken.</p>
-<p>Fortschritt aus der alten Version mitnehmen: dort Zahnrad → „Sicherung kopieren“, hier im Zahnrad bei „Sicherung einfügen“ einfügen → „Wiederherstellen“.</p></div>
+<p>Auf dem Windows-PC: Profil öffnen, dann in Chrome oder Edge in der Adresszeile auf das Installieren-Symbol klicken.</p></div>
 </main></body></html>
 `,
 )

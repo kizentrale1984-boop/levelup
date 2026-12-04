@@ -66,5 +66,6 @@ export function exportJson(state: AppState): string {
 
 /** Früher folgte die App der Systemeinstellung für Animationen. Jetzt gilt: volle Effekte, außer man reduziert selbst. */
 function normalizeSettings(s: AppState['settings']): AppState['settings'] {
-  return s.motion === 'system' ? { ...s, motion: 'full' } : s
+  // Notiz-Version: „Alles erledigt“ gibt es nur bei 100 %.
+  return { ...s, motion: s.motion === 'system' ? 'full' : s.motion, dailyGoalPct: 100 }
 }

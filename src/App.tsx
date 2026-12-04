@@ -1,27 +1,20 @@
 import { useEffect, useState } from 'react'
 import { unlock } from './audio/sound'
-import { levelFromXp, rankFor } from './domain/levels'
-import { Achievements } from './screens/Achievements'
 import { Home } from './screens/Home'
-import { Level } from './screens/Level'
 import { PapaApp } from './screens/Papa'
 import { Plan } from './screens/Plan'
 import { Welcome } from './screens/Welcome'
 import { SettingsSheet } from './screens/SettingsSheet'
-import { Stats } from './screens/Stats'
 import { TaskManager } from './screens/TaskManager'
 import { useStore } from './state/store'
 import { Celebrations } from './ui/Celebrations'
 import { FxBackground } from './ui/FxBackground'
 import { Icon } from './ui/Icon'
 
-type Tab = 'home' | 'plan' | 'stats' | 'erfolge' | 'level'
+type Tab = 'home' | 'plan'
 const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'home', label: 'Home', icon: 'home' },
-  { id: 'plan', label: 'Plan', icon: 'calendar-check' },
-  { id: 'stats', label: 'Stats', icon: 'chart' },
-  { id: 'erfolge', label: 'Erfolge', icon: 'trophy' },
-  { id: 'level', label: 'Level', icon: 'layers' },
+  { id: 'home', label: 'Heute', icon: 'home' },
+  { id: 'plan', label: 'Hühnerplan', icon: 'calendar-check' },
 ]
 
 const tabFromHash = (): Tab => {
@@ -30,12 +23,11 @@ const tabFromHash = (): Tab => {
 }
 
 export default function App() {
-  const { state, stats, saveError } = useStore()
+  const { state, saveError } = useStore()
   const [tab, setTab] = useState<Tab>(tabFromHash)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [managerOpen, setManagerOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const lv = levelFromXp(stats.totalXp)
 
   // Audio erst nach der ersten Interaktion freischalten (Browser-Vorgabe)
   useEffect(() => {
@@ -76,21 +68,13 @@ export default function App() {
     <div className="app">
       <FxBackground />
       <header className={`appbar ${onHero ? 'over-hero' : 'solid'}`}>
-        <button className="av" onClick={() => go('level')} aria-label={`Level ${lv.level}, zur Level-Ansicht`} style={{ ['--p' as string]: lv.pct }}>
+        <span className="av" style={{ ['--p' as string]: 0 }}>
           <span className="av-in">{s.avatar ? <img src={s.avatar} alt="" /> : <Icon name={s.avatarIcon} size={18} />}</span>
-        </button>
-        <div className="who">
-          <strong>
-            {s.name || 'Player'} <Icon name="crown" size={14} fill="currentColor" stroke={1} />
-          </strong>
-          <span>
-            <b>LV {lv.level}</b> · {rankFor(lv.level)} · {Math.round(lv.pct * 100)} %
-          </span>
-        </div>
-        <span className="streak" title="Serie">
-          <Icon name="flame" size={14} fill="currentColor" stroke={0} />
-          {stats.currentStreak}
         </span>
+        <div className="who">
+          <strong>{s.name || 'Hallo'}</strong>
+          <span>{new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+        </div>
         <button className="iconbtn" onClick={() => setSettingsOpen(true)} aria-label="Einstellungen">
           <Icon name="gear" size={22} />
         </button>
@@ -101,9 +85,6 @@ export default function App() {
       <main key={tab} className={`view view-${tab}`}>
         {tab === 'home' && <Home onManage={() => setManagerOpen(true)} onPlan={() => go('plan')} />}
         {tab === 'plan' && <Plan />}
-        {tab === 'stats' && <Stats />}
-        {tab === 'erfolge' && <Achievements />}
-        {tab === 'level' && <Level />}
       </main>
 
       <nav className="nav" aria-label="Hauptnavigation">

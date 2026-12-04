@@ -3,10 +3,7 @@ import { addDays } from '../domain/dates'
 import { dutyFor, KID_NAME, other } from '../domain/family'
 import { sunsetLabel } from '../domain/sun'
 import { whoOf } from '../state/store'
-import { ShareBox } from '../ui/ShareBox'
-import { Sheet } from '../ui/primitives'
 import { parseKey } from '../domain/dates'
-import { levelFromXp } from '../domain/levels'
 import { isDueOn } from '../domain/schedule'
 import { GROUPS } from '../domain/stats'
 import type { GroupId, Task } from '../domain/types'
@@ -16,14 +13,13 @@ import { Hero } from '../ui/Hero'
 import { Icon } from '../ui/Icon'
 import { AnimatedNumber } from '../ui/primitives'
 import { TaskCard } from '../ui/TaskCard'
-import { Trophy } from '../ui/Trophy'
 
 function subtitle(done: number, due: number): string {
   if (due === 0) return 'Heute ist nichts geplant. Genieß den Tag.'
-  if (done >= due) return 'Tagesziel geknackt. Stark!'
-  if (done === 0) return `Auf geht’s! ${due} Aufgaben warten auf dich.`
+  if (done >= due) return 'Alles erledigt. Super!'
+  if (done === 0) return `${due} Aufgaben für heute.`
   const left = due - done
-  return `Du schaffst das. Noch ${left} ${left === 1 ? 'Aufgabe' : 'Aufgaben'} bis zum Tagesziel.`
+  return `Noch ${left} ${left === 1 ? 'Aufgabe' : 'Aufgaben'} offen.`
 }
 
 /** Tageszeit passend zur Uhrzeit: bis 11 Uhr Morgen, bis 17 Uhr Tag, danach Abend. */
@@ -37,10 +33,8 @@ const RING_C = 2 * Math.PI * RING_R
 
 export function Home({ onManage, onPlan }: { onManage: () => void; onPlan: () => void }) {
   const { state, today, stats, kid } = useStore()
-  const [report, setReport] = useState<string | null>(null)
   const rec = state.history[today]
   const t = stats.today
-  const lv = levelFromXp(stats.totalXp)
 
   const byGroup = useMemo(() => {
     const m: Record<GroupId, Task[]> = { morning: [], day: [], evening: [] }
@@ -55,14 +49,13 @@ export function Home({ onManage, onPlan }: { onManage: () => void; onPlan: () =>
   const preferred = groupForNow()
   const active: GroupId = picked ?? (byGroup[preferred].length ? preferred : GROUPS.find((g) => byGroup[g].length) ?? preferred)
   const list = byGroup[active]
-  const fixes = Object.entries(rec?.fix ?? {}).filter(([id]) => !rec?.done[id])
 
   return (
     <div className="screen home">
-      <Hero title={`Hey ${state.settings.name || 'Player'}!`} subtitle={subtitle(t.done, t.due)} variant={kid === 'melena' ? 'melena' : 'elias'} />
+      <Hero title={`Hey ${state.settings.name || 'du'}!`} subtitle={subtitle(t.done, t.due)} variant={kid === 'melena' ? 'melena' : 'elias'} />
 
       <section className="pcard" aria-label="Tagesfortschritt">
-        <div className="prow">
+        <div className="prow simple">
           <div className="pring">
             <svg viewBox="0 0 84 84" aria-hidden="true">
               <defs>
@@ -104,54 +97,14 @@ export function Home({ onManage, onPlan }: { onManage: () => void; onPlan: () =>
               <i style={{ transform: `scaleX(${t.pct})` }} />
             </div>
           </div>
-          <div className="xpt" aria-label={`${t.xp} XP heute`}>
-            <Trophy />
-            <b>
-              <AnimatedNumber value={t.xp} prefix="+" />
-            </b>
-            <span>XP HEUTE</span>
-          </div>
-        </div>
-        <div className="pfoot">
-          <div>
-            <b className="c-gold">
-              {stats.currentStreak} {stats.currentStreak === 1 ? 'Tag' : 'Tage'}
-            </b>
-            <span>Serie</span>
-          </div>
-          <div>
-            <b className="c-violet">LV {lv.level}</b>
-            <span>{lv.isMax ? 'MAX' : `${lv.into}/${lv.needed} XP`}</span>
-          </div>
-          <div>
-            <b className="c-blue">
-              {stats.week.goalDays}/{state.settings.weeklyGoalDays}
-            </b>
-            <span>Wochenziel</span>
-          </div>
         </div>
       </section>
 
       {kid && <DutyCard kid={kid} onPlan={onPlan} />}
 
-      {fixes.length > 0 && (
-        <section className="fixes" aria-label="Nachbessern">
-          {fixes.map(([id, f]) => (
-            <div key={id} className="fixcard">
-              <Icon name="refresh" size={22} />
-              <div>
-                <b>Nachbessern: {rec?.titles[id] ?? 'Aufgabe'}</b>
-                {f.note && <p>„{f.note}“</p>}
-                <span>Papa hat nachgeschaut. Erledige es nochmal richtig und hake es dann wieder ab.</span>
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
-
       <div className="sec">
         <h2>
-          <Icon name="bolt" size={18} fill="currentColor" stroke={0} /> Meine Aufgaben
+          <Icon name="list" size={18} /> Meine Aufgaben
         </h2>
         <span className="date">{parseKey(today).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
       </div>
@@ -209,39 +162,12 @@ export function Home({ onManage, onPlan }: { onManage: () => void; onPlan: () =>
         </>
       )}
 
-      <button className="btn ghost wide report-btn" onClick={() => setReport(buildReport())}>
-        <Icon name="upload" size={18} /> Tagesbericht an die Familie
-      </button>
-
       <button className="addtask" onClick={onManage}>
         <Icon name="plus" size={16} /> Aufgaben verwalten
       </button>
 
-      <Sheet open={!!report} onClose={() => setReport(null)} title="Tagesbericht">
-        {report && (
-          <div className="form">
-            <p className="muted small">Schick das in eure Familiengruppe, dann sehen alle deinen Stand.</p>
-            <ShareBox text={report} onDone={() => setReport(null)} />
-          </div>
-        )}
-      </Sheet>
     </div>
   )
-
-  function buildReport(): string {
-    const name = state.settings.name || 'Ich'
-    const date = parseKey(today).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' })
-    const duty = kid && dutyFor(state.family, today) === kid
-    const all = GROUPS.flatMap((g) => byGroup[g])
-    const open = all.filter((x) => !rec?.done[x.id])
-    const lines = [
-      `📋 LEVEL UP · ${name} · ${date}${duty ? ' · 🐔 Hühnerdienst' : ''}`,
-      `${t.done}/${t.due} erledigt · +${t.xp} XP · LV ${lv.level}`,
-    ]
-    if (open.length) lines.push('Noch offen: ' + open.map((x) => x.title).join(', '))
-    else lines.push('✅ Alles erledigt!')
-    return lines.join('\n')
-  }
 }
 
 function DutyCard({ kid, onPlan }: { kid: Parameters<typeof other>[0]; onPlan: () => void }) {
@@ -259,7 +185,7 @@ function DutyCard({ kid, onPlan }: { kid: Parameters<typeof other>[0]; onPlan: (
         <b>{mine ? 'Heute hast du Hühnerdienst' : `Heute hat ${KID_NAME[now]} Hühnerdienst`}</b>
         <span>
           {f.swaps[today] ? 'Getauscht · ' : ''}Morgen: {tomorrow === kid ? 'du' : KID_NAME[tomorrow]}
-          {mine ? ' · Kannst du nicht? Tippen zum Tauschen' : ''}
+          
         </span>
       </span>
       <Icon name="chevron-right" size={18} />
